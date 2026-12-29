@@ -19,6 +19,11 @@
   .modos button{flex:1;padding:14px 8px;font-size:1.05rem;font-weight:700;border:2px solid var(--preto);border-radius:14px;background:#fff;cursor:pointer}
   .modos button.ativo{background:var(--laranja);border-color:var(--laranja);color:#fff}
   .modos small{display:block;font-weight:400;font-size:.82rem;margin-top:2px}
+  .rotulo{font-weight:700;margin:0 0 8px}
+  .layouts{display:flex;gap:10px;margin:0 0 16px}
+  .layouts button{flex:1;padding:12px 6px;font-size:.98rem;font-weight:700;border:2px solid #e5d9cb;border-radius:14px;background:#fff;cursor:pointer}
+  .layouts button.ativo{border-color:var(--laranja);background:#fff1e6;color:var(--preto);box-shadow:inset 0 0 0 1px var(--laranja)}
+  .layouts small{display:block;font-weight:400;font-size:.8rem;color:var(--cinza);margin-top:2px}
   #escolher{display:block;width:100%;padding:18px;font-size:1.15rem;font-weight:800;border:0;border-radius:16px;background:var(--preto);color:#fff;cursor:pointer}
   #escolher:active{background:var(--laranja)}
   .info{color:var(--cinza);text-align:center;margin:12px 4px}
@@ -54,8 +59,17 @@
 </header>
 <main>
   <div class="modos" role="group" aria-label="Tamanho da folha">
-    <button id="modo-a4" class="ativo" type="button">Folha A4<small>11 fotos por folha</small></button>
+    <button id="modo-a4" class="ativo" type="button">Folha A4<small>até 11 fotos por folha</small></button>
     <button id="modo-10x15" type="button">Folha 10x15<small>2 fotos por folha</small></button>
+  </div>
+
+  <div id="area-layout">
+    <p class="rotulo">Layout da folha A4 — linhas de corte encostadas</p>
+    <div class="layouts" role="group" aria-label="Layout da folha A4">
+      <button id="layout-classico" type="button">Clássico<small>11 fotos</small></button>
+      <button id="layout-blocos" class="ativo" type="button">Blocos<small>11 fotos • corte rápido</small></button>
+      <button id="layout-grade" type="button">Grade perfeita<small>10 fotos • corte mais rápido</small></button>
+    </div>
   </div>
 
   <button id="escolher" type="button">📸 Escolher fotos</button>
@@ -92,29 +106,51 @@
 /* Geometria (mm). Cartão Instax mini 54x86, foto 46x62,
    laterais 4, margem superior 7, faixa inferior 17. */
 const FOTO = { w: 46, h: 62 };
+const LAYOUTS_A4 = {
+  classico: { nome: "Clássico", porFolha: 11, posicoes: posicoesClassico() },
+  blocos:   { nome: "Blocos", porFolha: 11, posicoes: posicoesBlocos() },
+  grade:    { nome: "Grade perfeita", porFolha: 10, posicoes: posicoesGrade() }
+};
 const MODOS = {
-  a4: {
-    nome: "A4", folhaW: 210, folhaH: 297, pxW: 2480, pxH: 3508, porFolha: 11,
-    posicoes: posicoesA4()
-  },
+  a4: { nome: "A4", folhaW: 210, folhaH: 297, pxW: 2480, pxH: 3508 },
   "10x15": {
     nome: "10x15", folhaW: 100, folhaH: 150, pxW: 1181, pxH: 1772, porFolha: 2,
+    /* cartões encostados, compartilhando a linha de corte do meio */
     posicoes: [
-      { x: 7, y: 20, deitado: true },
-      { x: 7, y: 76, deitado: true }
+      { x: 7, y: 21, deitado: true },
+      { x: 7, y: 75, deitado: true }
     ]
   }
 };
-function posicoesA4() {
-  /* 6 cartões em pé nas laterais + 5 deitados no meio = 11 no tamanho original.
-     Colunas x=6 (54), x=62 (86), x=150 (54); margens laterais de 6 mm. */
-  const esq = [7.5, 105.5, 203.5].map(y => ({ x: 6, y, deitado: false }));
-  const dir = [7.5, 105.5, 203.5].map(y => ({ x: 150, y, deitado: false }));
-  const meio = [7.5, 64.5, 121.5, 178.5, 235.5].map(y => ({ x: 62, y, deitado: true }));
-  /* ordem de leitura aproximada, de cima para baixo */
+/* Nos três layouts os cartões ficam encostados um no outro, sem folga,
+   para as linhas de corte se encontrarem e o corte ser mais rápido. */
+function colunaEmPe(x) {
+  return [19.5, 105.5, 191.5].map(y => ({ x, y, deitado: false }));
+}
+function colunaDeitada(x) {
+  return [13.5, 67.5, 121.5, 175.5, 229.5].map(y => ({ x, y, deitado: true }));
+}
+function posicoesClassico() {
+  /* 6 em pé nas laterais + 5 deitados no meio */
+  const esq = colunaEmPe(8), meio = colunaDeitada(62), dir = colunaEmPe(148);
   return [esq[0], meio[0], dir[0], meio[1], esq[1], meio[2], dir[1], meio[3], esq[2], meio[4], dir[2]];
 }
+function posicoesBlocos() {
+  /* bloco de 6 em pé à esquerda + faixa de 5 deitados à direita:
+     as linhas horizontais atravessam o bloco inteiro */
+  const a = colunaEmPe(8), b = colunaEmPe(62), faixa = colunaDeitada(116);
+  return [a[0], b[0], faixa[0], faixa[1], a[1], b[1], faixa[2], a[2], b[2], faixa[3], faixa[4]];
+}
+function posicoesGrade() {
+  /* 2 x 5 deitados: todas as linhas de corte se encontram */
+  const pos = [];
+  for (let linha = 0; linha < 5; linha++)
+    for (let col = 0; col < 2; col++)
+      pos.push({ x: 19 + 86 * col, y: 13.5 + 54 * linha, deitado: true });
+  return pos;
+}
 let modo = "a4";
+let layoutA4 = "blocos";
 let fotos = []; /* {img, url} */
 
 const $ = id => document.getElementById(id);
@@ -124,7 +160,22 @@ function trocarModo(m) {
   modo = m;
   $("modo-a4").classList.toggle("ativo", m === "a4");
   $("modo-10x15").classList.toggle("ativo", m === "10x15");
+  $("area-layout").style.display = m === "a4" ? "" : "none";
   renderizar();
+}
+for (const nome of Object.keys(LAYOUTS_A4))
+  $("layout-" + nome).onclick = () => trocarLayout(nome);
+function trocarLayout(nome) {
+  layoutA4 = nome;
+  for (const n of Object.keys(LAYOUTS_A4))
+    $("layout-" + n).classList.toggle("ativo", n === nome);
+  renderizar();
+}
+function configAtual() {
+  const base = MODOS[modo];
+  if (modo !== "a4") return base;
+  const layout = LAYOUTS_A4[layoutA4];
+  return { ...base, porFolha: layout.porFolha, posicoes: layout.posicoes, layoutNome: layout.nome };
 }
 $("escolher").onclick = () => $("arquivos").click();
 $("arquivos").onchange = async e => {
@@ -161,10 +212,10 @@ function renderizar() {
     d.appendChild(b);
     minis.appendChild(d);
   });
-  const cfg = MODOS[modo];
+  const cfg = configAtual();
   const totalFolhas = Math.max(1, Math.ceil(fotos.length / cfg.porFolha));
   $("status").textContent = fotos.length
-    ? `${fotos.length} foto(s) • ${totalFolhas} folha(s) ${cfg.nome} (${cfg.porFolha} por folha)`
+    ? `${fotos.length} foto(s) • ${totalFolhas} folha(s) ${cfg.nome}${cfg.layoutNome ? " " + cfg.layoutNome : ""} (${cfg.porFolha} por folha)`
     : "";
   const area = $("folhas");
   area.innerHTML = "";
@@ -172,7 +223,7 @@ function renderizar() {
   for (let f = 0; f < totalFolhas; f++) {
     const caixa = document.createElement("section");
     caixa.className = "folha";
-    caixa.innerHTML = `<h2>Folha ${f + 1} de ${totalFolhas} — ${cfg.nome}</h2>`;
+    caixa.innerHTML = `<h2>Folha ${f + 1} de ${totalFolhas} — ${cfg.nome}${cfg.layoutNome ? " • " + cfg.layoutNome : ""}</h2>`;
     const canvas = desenharFolha(cfg, fotos.slice(f * cfg.porFolha, (f + 1) * cfg.porFolha));
     caixa.appendChild(canvas);
     const botoes = document.createElement("div");

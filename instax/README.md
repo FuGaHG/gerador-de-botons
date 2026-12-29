@@ -13,3 +13,15 @@ saem do aparelho).
   nas linhas guia
 
 Instagram: [@san3d_lab](https://www.instagram.com/san3d_lab)
+
+## Layouts da folha A4
+
+Nos três layouts os cartões ficam encostados um no outro, sem folga,
+para as linhas de corte se encontrarem:
+
+- **Clássico:** 11 fotos (6 em pé nas laterais + 5 deitados no meio)
+- **Blocos:** 11 fotos (bloco de 6 em pé + faixa de 5 deitados, corte rápido)
+- **Grade perfeita:** 10 fotos (2 × 5 deitados, todas as linhas se encontram)
+
+Na folha 10x15, os 2 cartões também ficam encostados, compartilhando
+a linha de corte do meio.
